@@ -16,4 +16,6 @@ namespace ModelflowAi\ApiClient\Transport\Enums;
 enum ContentType: string
 {
     case JSON = 'application/json';
+
+    case MULTIPART = 'multipart/form-data';
 }
