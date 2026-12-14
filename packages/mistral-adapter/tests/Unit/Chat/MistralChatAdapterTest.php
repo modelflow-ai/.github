@@ -854,6 +854,65 @@ final class MistralChatAdapterTest extends TestCase
         $this->assertSame('Lorem Ipsum', $result->getMessage()->content);
     }
 
+    public function testHandleRequestSendsTheGradedReasoningEffortToLarge4(): void
+    {
+        $chat = $this->prophesize(ChatInterface::class);
+        $client = $this->prophesize(ClientInterface::class);
+        $client->chat()->willReturn($chat->reveal());
+
+        $chat->create([
+            'model' => 'mistral-large-4-0',
+            'messages' => [
+                ['role' => 'user', 'content' => 'some text'],
+            ],
+            'reasoning_effort' => 'low',
+        ])->willReturn($this->createResponse('mistral-large-4-0'));
+
+        $adapter = new MistralChatAdapter($client->reveal(), 'mistral-large-4-0', ReasoningEffortEnum::LOW);
+        $result = $adapter->handleRequest($this->createRequest());
+
+        $this->assertSame('Lorem Ipsum', $result->getMessage()->content);
+    }
+
+    public function testHandleRequestLeavesTheReasoningEffortOfLarge4ToMistralByDefault(): void
+    {
+        $chat = $this->prophesize(ChatInterface::class);
+        $client = $this->prophesize(ClientInterface::class);
+        $client->chat()->willReturn($chat->reveal());
+
+        $chat->create([
+            'model' => 'mistral-large-4-0',
+            'messages' => [
+                ['role' => 'user', 'content' => 'some text'],
+            ],
+        ])->willReturn($this->createResponse('mistral-large-4-0'));
+
+        $adapter = new MistralChatAdapter($client->reveal(), 'mistral-large-4-0');
+        $adapter->handleRequest($this->createRequest());
+
+        $chat->create(\Prophecy\Argument::any())->shouldHaveBeenCalledOnce();
+    }
+
+    public function testHandleRequestDropsALevelTheModelRejects(): void
+    {
+        $chat = $this->prophesize(ChatInterface::class);
+        $client = $this->prophesize(ClientInterface::class);
+        $client->chat()->willReturn($chat->reveal());
+
+        $chat->create([
+            'model' => 'mistral-large-4-0',
+            'messages' => [
+                ['role' => 'user', 'content' => 'some text'],
+            ],
+        ])->willReturn($this->createResponse('mistral-large-4-0'));
+
+        $adapter = new MistralChatAdapter($client->reveal(), 'mistral-large-4-0', ReasoningEffortEnum::NONE);
+
+        $warnings = $this->captureWarnings(fn () => $adapter->handleRequest($this->createRequest()));
+
+        $this->assertSame(['Reasoning effort "none" is not supported by "mistral-large-4-0".'], $warnings);
+    }
+
     public function testHandleRequestOmitsTheReasoningEffortOnAModelWithoutIt(): void
     {
         $chat = $this->prophesize(ChatInterface::class);

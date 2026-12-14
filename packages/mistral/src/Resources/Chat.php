@@ -160,7 +160,7 @@ final readonly class Chat implements ChatInterface
         }
         if (isset($parameters['reasoning_effort'])) {
             Assert::string($parameters['reasoning_effort']);
-            Assert::inArray($parameters['reasoning_effort'], ['none', 'high']);
+            Assert::inArray($parameters['reasoning_effort'], ['none', 'low', 'medium', 'high']);
         }
 
         if (!Model::jsonSupportedBy($parameters['model'])) {

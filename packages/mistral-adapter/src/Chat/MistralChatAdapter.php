@@ -324,10 +324,6 @@ final readonly class MistralChatAdapter implements AIChatAdapterInterface, Suppo
         }
     }
 
-    /**
-     * Reasoning is off unless a request asks for it, but saying so explicitly keeps a changed
-     * default from silently billing thinking tokens.
-     */
     private function resolveReasoningEffort(): ?ReasoningEffortEnum
     {
         if (!ModelCapabilities::supportsReasoningEffort($this->model)) {
@@ -338,7 +334,17 @@ final readonly class MistralChatAdapter implements AIChatAdapterInterface, Suppo
             return null;
         }
 
-        return $this->reasoningEffort ?? ReasoningEffortEnum::NONE;
+        if (!$this->reasoningEffort instanceof ReasoningEffortEnum) {
+            return ModelCapabilities::defaultReasoningEffort($this->model);
+        }
+
+        if (!ModelCapabilities::supportsReasoningEffortLevel($this->model, $this->reasoningEffort)) {
+            @\trigger_error(\sprintf('Reasoning effort "%s" is not supported by "%s".', $this->reasoningEffort->value, $this->model), \E_USER_WARNING);
+
+            return ModelCapabilities::defaultReasoningEffort($this->model);
+        }
+
+        return $this->reasoningEffort;
     }
 
     /**

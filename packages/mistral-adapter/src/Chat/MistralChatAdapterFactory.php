@@ -30,7 +30,7 @@ final readonly class MistralChatAdapterFactory implements AIChatAdapterFactoryIn
         return new MistralChatAdapter(
             $this->client,
             $options['model'],
-            $this->reasoningEffort,
+            isset($options['reasoning_effort']) ? ReasoningEffortEnum::from($options['reasoning_effort']) : $this->reasoningEffort,
         );
     }
 }

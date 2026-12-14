@@ -21,6 +21,7 @@ interface AIChatAdapterFactoryInterface
      *     image_to_text?: bool,
      *     functions?: bool,
      *     priority?: int,
+     *     reasoning_effort?: string,
      * } $options
      */
     public function createChatAdapter(array $options): AIChatAdapterInterface;

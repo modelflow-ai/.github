@@ -109,6 +109,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  *      tools: bool,
  *      image_to_text: bool,
  *      text_to_image: bool,
+ *      reasoning_effort?: string,
  *      criteria: CriteriaInterface[]
  *  }
  * @phpstan-type AdaptersConfigType array<string, AdapterConfigType>
@@ -192,6 +193,7 @@ class ModelflowAiBundle extends AbstractBundle
         'tools',
         'image_to_text',
         'text_to_image',
+        'reasoning_effort',
         'criteria',
         'priority',
     ];

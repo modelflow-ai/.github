@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace ModelflowAi\MistralAdapter\Tests\Unit\Chat;
 
 use ModelflowAi\MistralAdapter\Chat\ModelCapabilities;
+use ModelflowAi\MistralAdapter\Chat\ReasoningEffortEnum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,8 @@ final class ModelCapabilitiesTest extends TestCase
         yield 'mistral-small-latest' => ['mistral-small-latest', true];
         yield 'mistral-medium-latest' => ['mistral-medium-latest', true];
         yield 'mistral-medium-3-5' => ['mistral-medium-3-5', true];
+        yield 'mistral-large-4' => ['mistral-large-4', true];
+        yield 'mistral-large-4-0' => ['mistral-large-4-0', true];
         yield 'mistral-large-latest' => ['mistral-large-latest', false];
         yield 'mistral-tiny' => ['mistral-tiny', false];
         yield 'a snapshot from before the family became hybrid' => ['mistral-medium-2508', false];
@@ -37,5 +40,32 @@ final class ModelCapabilitiesTest extends TestCase
     public function testSupportsReasoningEffort(string $model, bool $expected): void
     {
         $this->assertSame($expected, ModelCapabilities::supportsReasoningEffort($model));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: ReasoningEffortEnum, 2: bool}>
+     */
+    public static function levelProvider(): \Generator
+    {
+        yield 'a hybrid model can be switched off' => ['mistral-medium-3-5', ReasoningEffortEnum::NONE, true];
+        yield 'a hybrid model takes high' => ['mistral-medium-3-5', ReasoningEffortEnum::HIGH, true];
+        yield 'large 4 takes low' => ['mistral-large-4-0', ReasoningEffortEnum::LOW, true];
+        yield 'large 4 takes medium' => ['mistral-large-4-0', ReasoningEffortEnum::MEDIUM, true];
+        yield 'large 4 takes high' => ['mistral-large-4', ReasoningEffortEnum::HIGH, true];
+        yield 'large 4 cannot be switched off' => ['mistral-large-4-0', ReasoningEffortEnum::NONE, false];
+        yield 'a model without the parameter' => ['mistral-large-latest', ReasoningEffortEnum::LOW, false];
+    }
+
+    #[DataProvider('levelProvider')]
+    public function testSupportsReasoningEffortLevel(string $model, ReasoningEffortEnum $effort, bool $expected): void
+    {
+        $this->assertSame($expected, ModelCapabilities::supportsReasoningEffortLevel($model, $effort));
+    }
+
+    public function testDefaultReasoningEffort(): void
+    {
+        $this->assertSame(ReasoningEffortEnum::NONE, ModelCapabilities::defaultReasoningEffort('mistral-medium-3-5'));
+        $this->assertNull(ModelCapabilities::defaultReasoningEffort('mistral-large-4-0'));
+        $this->assertNull(ModelCapabilities::defaultReasoningEffort('mistral-large-latest'));
     }
 }
