@@ -33,6 +33,8 @@ final class ModelCapabilities
         'mistral-small-latest' => [ReasoningEffortEnum::NONE, ReasoningEffortEnum::HIGH],
         'mistral-medium-latest' => [ReasoningEffortEnum::NONE, ReasoningEffortEnum::HIGH],
         'mistral-medium-3-5' => [ReasoningEffortEnum::NONE, ReasoningEffortEnum::HIGH],
+        'mistral-medium-2604' => [ReasoningEffortEnum::NONE, ReasoningEffortEnum::HIGH],
+        'mistral-small-2603' => [ReasoningEffortEnum::NONE, ReasoningEffortEnum::HIGH],
         'mistral-large-4' => [ReasoningEffortEnum::LOW, ReasoningEffortEnum::MEDIUM, ReasoningEffortEnum::HIGH],
         'mistral-large-4-0' => [ReasoningEffortEnum::LOW, ReasoningEffortEnum::MEDIUM, ReasoningEffortEnum::HIGH],
     ];

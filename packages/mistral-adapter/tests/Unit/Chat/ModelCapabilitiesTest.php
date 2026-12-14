@@ -28,6 +28,8 @@ final class ModelCapabilitiesTest extends TestCase
         yield 'mistral-small-latest' => ['mistral-small-latest', true];
         yield 'mistral-medium-latest' => ['mistral-medium-latest', true];
         yield 'mistral-medium-3-5' => ['mistral-medium-3-5', true];
+        yield 'mistral-medium-2604' => ['mistral-medium-2604', true];
+        yield 'mistral-small-2603' => ['mistral-small-2603', true];
         yield 'mistral-large-4' => ['mistral-large-4', true];
         yield 'mistral-large-4-0' => ['mistral-large-4-0', true];
         yield 'mistral-large-latest' => ['mistral-large-latest', false];
@@ -49,6 +51,9 @@ final class ModelCapabilitiesTest extends TestCase
     {
         yield 'a hybrid model can be switched off' => ['mistral-medium-3-5', ReasoningEffortEnum::NONE, true];
         yield 'a hybrid model takes high' => ['mistral-medium-3-5', ReasoningEffortEnum::HIGH, true];
+        yield 'the dated medium snapshot can be switched off' => ['mistral-medium-2604', ReasoningEffortEnum::NONE, true];
+        yield 'the dated small snapshot takes high' => ['mistral-small-2603', ReasoningEffortEnum::HIGH, true];
+        yield 'the dated small snapshot has no low' => ['mistral-small-2603', ReasoningEffortEnum::LOW, false];
         yield 'large 4 takes low' => ['mistral-large-4-0', ReasoningEffortEnum::LOW, true];
         yield 'large 4 takes medium' => ['mistral-large-4-0', ReasoningEffortEnum::MEDIUM, true];
         yield 'large 4 takes high' => ['mistral-large-4', ReasoningEffortEnum::HIGH, true];
