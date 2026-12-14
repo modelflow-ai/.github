@@ -238,6 +238,7 @@ final readonly class BundleConfiguration
                     ->booleanNode('tools')->defaultFalse()->end()
                     ->booleanNode('image_to_text')->defaultFalse()->end()
                     ->booleanNode('text_to_image')->defaultFalse()->end()
+                    ->scalarNode('reasoning_effort')->info('Reasoning level of the model, read by the adapters of the providers that have one.')->end()
                     ->append($this->createCriteriaNode([]))
                 ->end()
             ->end();

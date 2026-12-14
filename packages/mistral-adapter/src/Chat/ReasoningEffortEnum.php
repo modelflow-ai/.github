@@ -14,13 +14,15 @@ declare(strict_types=1);
 namespace ModelflowAi\MistralAdapter\Chat;
 
 /**
- * The two levels the hybrid models accept. Unlike the graded scales of other providers this is a
- * switch: `high` returns a thinking chunk before the answer, `none` leaves it out.
+ * The hybrid models take a switch, `high` returns a thinking chunk before the answer and `none`
+ * leaves it out. Mistral Large 4 cannot switch thinking off and takes a graded scale from `low` to `high`.
  *
  * @see https://docs.mistral.ai/capabilities/reasoning
  */
 enum ReasoningEffortEnum: string
 {
     case NONE = 'none';
+    case LOW = 'low';
+    case MEDIUM = 'medium';
     case HIGH = 'high';
 }

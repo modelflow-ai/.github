@@ -153,13 +153,32 @@ final class ChatTest extends TestCase
         $this->assertSame(Model::MEDIUM->value, $chat->create($parameters)->model);
     }
 
+    public function testCreateWithGradedReasoningEffort(): void
+    {
+        $response = DataFixtures::CHAT_CREATE_RESPONSE;
+        $response['model'] = 'mistral-large-4-0';
+
+        $parameters = DataFixtures::CHAT_CREATE_REQUEST;
+        $parameters['model'] = 'mistral-large-4-0';
+        $parameters['reasoning_effort'] = 'low';
+
+        $response = new ObjectResponse($response, MetaInformation::from([]));
+        $this->transport->requestObject(
+            Argument::that(static fn (Payload $payload) => $parameters === $payload->parameters),
+        )->willReturn($response);
+
+        $chat = $this->createInstance($this->transport->reveal());
+
+        $this->assertSame('mistral-large-4-0', $chat->create($parameters)->model);
+    }
+
     public function testCreateWithUnknownReasoningEffort(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
         $parameters = DataFixtures::CHAT_CREATE_REQUEST;
         $parameters['model'] = Model::MEDIUM->value;
-        $parameters['reasoning_effort'] = 'medium';
+        $parameters['reasoning_effort'] = 'extreme';
 
         $this->transport->requestObject(Argument::cetera())->shouldNotBeCalled();
 
